@@ -40,6 +40,21 @@
     return m === 0 ? pay * n : (pay * (1 - Math.pow(1 + m, -n))) / m;
   };
 
+  // 상환 방식별 첫 1년 원리금 (DSR 심사용). method: 'annuity' 원리금균등 · 'equal' 원금균등
+  K.yearPay = function (P, r, n, method) {
+    if (method === 'equal') return P * (12 / n + (r / 12) * (12 - 66 / n));
+    return K.pmt(P, r, n) * 12;
+  };
+  // 1년 원리금 여유(room) → 빌릴 수 있는 원금
+  K.maxLoan = function (room, r, n, method) {
+    if (method === 'equal') return room / (12 / n + (r / 12) * (12 - 66 / n));
+    return K.pv(room / 12, r, n);
+  };
+  // 첫 달 상환액
+  K.firstMonth = function (P, r, n, method) {
+    return method === 'equal' ? P / n + (P * r) / 12 : K.pmt(P, r, n);
+  };
+
   // 주소창 값으로 기본값 채우기 (블로그 글에서 ?rate=5&region=reg 처럼 미리 정한 값으로 열 때).
   // 입력한 연봉 같은 값은 주소창에 다시 쓰지 않음(개인 정보가 링크로 퍼지지 않게).
   K.presetFromUrl = function (form) {

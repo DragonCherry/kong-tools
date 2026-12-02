@@ -60,6 +60,14 @@
       <span class="kv-hint">고정 기간이 길수록 스트레스 금리가 덜 붙어요</span>
     </div>
     <div class="kv-field">
+      <span class="kv-label">상환 방식</span>
+      <div class="kv-seg">
+        <input type="radio" name="method" id="m1" value="annuity" checked><label for="m1">원리금균등</label>
+        <input type="radio" name="method" id="m2" value="equal"><label for="m2">원금균등</label>
+      </div>
+      <span class="kv-hint">원금균등은 처음 갚는 돈이 커서 DSR 한도가 더 작게 나와요 (첫 1년 원리금 기준)</span>
+    </div>
+    <div class="kv-field">
       <label for="years">대출 기간</label>
       <select id="years" name="years">
         <option value="30" selected>30년</option><option value="20">20년</option><option value="40">40년 (지방·정책상품)</option>
@@ -95,7 +103,7 @@
   <div class="kv-note" style="margin-top:16px">
     참고용 계산이에요. 실제 한도는 은행 심사·상품·기존 대출 조건에 따라 달라요.
     <ul>
-      <li>DSR 40%(은행), 원리금균등 상환으로 계산</li>
+      <li>DSR 40%(은행) · 원금균등은 첫 1년 원리금으로 계산 (은행에 따라 기준이 다를 수 있음)</li>
       <li>스트레스 금리: 수도권·규제지역 3%p, 지방 0.75%p × 금리 유형별 적용 비율 (금융위 3단계 스트레스 DSR)</li>
       <li>집값별 상한: 수도권·규제지역 15억 이하 6억 · 15억~25억 4억 · 25억 초과 2억 (6·27, 10·15 대책)</li>
       <li>LTV: 규제지역 40% · 그 밖 70% · 생애최초 70%</li>
@@ -124,6 +132,7 @@
     const region = f.region.value;
     const ratio = Number(f.type.value);
     const first = f.first.checked;
+    const method = f.method.value;
 
     const ltvPct = region === 'reg' && !first ? 0.4 : 0.7;
     const ltv = price * ltvPct;
@@ -131,7 +140,7 @@
     const base = region === 'local' ? 0.0075 : 0.03;
     const stress = base * ratio;
     const room = Math.max(0, income * 0.4 - debt);
-    const dsr = Kong.pv(room / 12, rate + stress, n);
+    const dsr = Kong.maxLoan(room, rate + stress, n, method);
 
     let cap = Infinity, capText = '상한 없음 (지방)';
     if (region !== 'local') {
@@ -151,8 +160,8 @@
     document.getElementById('limit').textContent = Kong.won(limit);
     const why = { ltv: '집값(LTV)에서 막혔어요', dsr: '연봉(DSR)에서 막혔어요', cap: '집값별 상한에서 막혔어요' }[min.key];
     document.getElementById('why').textContent = limit ? why : '연봉과 집값을 넣어 주세요';
-    const monthly = Kong.pmt(limit, rate, n);
-    document.getElementById('pay').textContent = limit ? '실제 금리 ' + (rate * 100).toFixed(2) + '%로 갚으면 한 달 약 ' + Kong.won(monthly) : '';
+    const monthly = Kong.firstMonth(limit, rate, n, method);
+    document.getElementById('pay').textContent = limit ? '실제 금리 ' + (rate * 100).toFixed(2) + '%로 갚으면 ' + (method === 'equal' ? '첫 달 약 ' : '한 달 약 ') + Kong.won(monthly) + (method === 'equal' ? ' (점점 줄어요)' : '') : '';
 
     const finite = items.filter(function (i) { return isFinite(i.v); });
     const maxV = Math.max.apply(null, finite.map(function (i) { return i.v; }).concat([1]));
@@ -166,7 +175,8 @@
       ['DSR 40% 여유 (1년)', Kong.won(room)],
       ['스트레스 금리', (stress * 100).toFixed(2) + '%p'],
       ['심사에 쓴 금리', ((rate + stress) * 100).toFixed(2) + '%'],
-      ['스트레스 없을 때 연봉 기준', Kong.won(Kong.pv(room / 12, rate, n))],
+      ['스트레스 없을 때 연봉 기준', Kong.won(Kong.maxLoan(room, rate, n, method))],
+      ['상환 방식', method === 'equal' ? '원금균등 (첫 1년 원리금 기준)' : '원리금균등'],
       ['필요한 집값 (현재 한도 기준)', ltvPct ? Kong.won(limit / ltvPct) : '-'],
     ];
     document.getElementById('detail').innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('');
