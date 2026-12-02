@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>주담대 한도 계산기 | 콩빌런</title>
+<meta name="description" content="연봉·금리·KB시세를 넣으면 LTV·DSR(스트레스 금리)·집값별 상한 중 내 주택담보대출 한도를 바로 계산해요.">
+<meta property="og:title" content="주담대 한도 계산기 | 콩빌런">
+<meta property="og:description" content="연봉·금리·KB시세로 내 주택담보대출 한도 바로 계산">
+<link rel="icon" href="../../assets/favicon.png">
+<link rel="stylesheet" href="../../assets/kong.css">
+</head>
+<body>
+<header class="kv-top"><div class="in">
+  <img src="../../assets/kong-icon.png" alt="">
+  <a href="../../">콩빌런 계산기 <small>| 경제데이터연구소</small></a>
+</div></header>
+
+<main>
+  <p class="kv-kicker">LTV · DSR · 스트레스 금리</p>
+  <h1>주담대 한도 계산기</h1>
+  <p class="kv-lead">연봉·금리·KB시세를 넣으면 세 가지 기준으로 한도를 계산하고, 그중 가장 작은 금액을 보여 줘요.</p>
+
+  <form id="f" class="kv-card" onsubmit="return false">
+    <h2>내 조건</h2>
+    <div class="kv-field">
+      <label for="income">연봉 (세전, 부부 합산 가능)</label>
+      <div class="kv-input"><input id="income" name="income" inputmode="numeric" value="10000"><span class="unit">만 원</span></div>
+      <div class="kv-echo" id="income-echo"></div>
+    </div>
+    <div class="kv-field">
+      <label for="price">집값 (KB시세 일반평균가)</label>
+      <div class="kv-input"><input id="price" name="price" inputmode="numeric" value="120000"><span class="unit">만 원</span></div>
+      <div class="kv-echo" id="price-echo"></div>
+      <span class="kv-hint">시중은행 대부분 KB시세, 케이뱅크는 한국부동산원 시세 · 시세 없으면 감정가</span>
+    </div>
+    <div class="kv-field">
+      <label for="rate">대출 금리</label>
+      <div class="kv-input"><input id="rate" name="rate" inputmode="decimal" value="5"><span class="unit">%</span></div>
+      <span class="kv-hint">2026년 10월 은행 신규 주담대 평균: 변동 4.90%, 고정 5.13%</span>
+    </div>
+    <div class="kv-field">
+      <span class="kv-label">지역</span>
+      <div class="kv-seg">
+        <input type="radio" name="region" id="r1" value="reg" checked><label for="r1">규제지역</label>
+        <input type="radio" name="region" id="r2" value="metro"><label for="r2">수도권 비규제</label>
+        <input type="radio" name="region" id="r3" value="local"><label for="r3">지방</label>
+      </div>
+      <span class="kv-hint">규제지역: 서울 전역과 경기 일부 (10·15 대책)</span>
+    </div>
+    <div class="kv-field">
+      <span class="kv-label">금리 유형 (30년 만기 기준)</span>
+      <div class="kv-seg">
+        <input type="radio" name="type" id="t1" value="1" checked><label for="t1">변동형</label>
+        <input type="radio" name="type" id="t2" value="0.8"><label for="t2">고정 5~9년</label>
+        <input type="radio" name="type" id="t3" value="0.6"><label for="t3">고정 9~15년</label>
+        <input type="radio" name="type" id="t4" value="0.4"><label for="t4">고정 15~21년</label>
+        <input type="radio" name="type" id="t5" value="0"><label for="t5">고정 21년+</label>
+      </div>
+      <span class="kv-hint">고정 기간이 길수록 스트레스 금리가 덜 붙어요</span>
+    </div>
+    <div class="kv-field">
+      <label for="years">대출 기간</label>
+      <select id="years" name="years">
+        <option value="30" selected>30년</option><option value="20">20년</option><option value="40">40년 (지방·정책상품)</option>
+      </select>
+    </div>
+    <div class="kv-field">
+      <label for="debt">다른 대출 1년 원리금 (없으면 0)</label>
+      <div class="kv-input"><input id="debt" name="debt" inputmode="numeric" value="0"><span class="unit">만 원</span></div>
+      <span class="kv-hint">신용대출·자동차 할부 등 1년 동안 갚는 원금+이자</span>
+    </div>
+    <label class="kv-check"><input type="checkbox" name="first" id="first"> 생애최초 구입 (LTV 70%)</label>
+  </form>
+
+  <section class="kv-card kv-result" aria-live="polite">
+    <p class="label">내 최대 한도</p>
+    <p class="big" id="limit">-</p>
+    <p class="why" id="why"></p>
+    <p class="sub" id="pay"></p>
+  </section>
+
+  <section class="kv-card">
+    <h2>세 가지 기준 비교</h2>
+    <ul class="kv-bars" id="bars"></ul>
+  </section>
+
+  <section class="kv-card">
+    <h2>계산에 쓴 숫자</h2>
+    <table class="kv-table"><tbody id="detail"></tbody></table>
+  </section>
+
+  <a class="kv-btn" href="https://blog.naver.com/firedreamer" target="_blank" rel="noopener">계산 원리 블로그에서 보기</a>
+
+  <div class="kv-note" style="margin-top:16px">
+    참고용 계산이에요. 실제 한도는 은행 심사·상품·기존 대출 조건에 따라 달라요.
+    <ul>
+      <li>DSR 40%(은행), 원리금균등 상환으로 계산</li>
+      <li>스트레스 금리: 수도권·규제지역 3%p, 지방 0.75%p × 금리 유형별 적용 비율 (금융위 3단계 스트레스 DSR)</li>
+      <li>집값별 상한: 수도권·규제지역 15억 이하 6억 · 15억~25억 4억 · 25억 초과 2억 (6·27, 10·15 대책)</li>
+      <li>LTV: 규제지역 40% · 그 밖 70% · 생애최초 70%</li>
+      <li>정책대출(디딤돌·보금자리론)은 기준이 달라 이 계산과 맞지 않아요</li>
+    </ul>
+  </div>
+</main>
+
+<footer>© 콩빌런 | 경제데이터연구소 · 기준일 2026년 12월 · <a href="https://blog.naver.com/firedreamer" target="_blank" rel="noopener">네이버 블로그</a></footer>
+
+<script src="../../assets/kong.js"></script>
+<script>
+(function () {
+  const f = document.getElementById('f');
+  Kong.presetFromUrl(f);
+  Kong.manInput(f.income, document.getElementById('income-echo'));
+  Kong.manInput(f.price, document.getElementById('price-echo'));
+  Kong.manInput(f.debt, null);
+
+  function calc() {
+    const income = Kong.num(f.income) * 1e4;
+    const price = Kong.num(f.price) * 1e4;
+    const debt = Kong.num(f.debt) * 1e4;
+    const rate = Kong.num(f.rate) / 100;
+    const n = Number(f.years.value) * 12;
+    const region = f.region.value;
+    const ratio = Number(f.type.value);
+    const first = f.first.checked;
+
+    const ltvPct = region === 'reg' && !first ? 0.4 : 0.7;
+    const ltv = price * ltvPct;
+
+    const base = region === 'local' ? 0.0075 : 0.03;
+    const stress = base * ratio;
+    const room = Math.max(0, income * 0.4 - debt);
+    const dsr = Kong.pv(room / 12, rate + stress, n);
+
+    let cap = Infinity, capText = '상한 없음 (지방)';
+    if (region !== 'local') {
+      if (price <= 15e8) { cap = 6e8; capText = '15억 이하 → 6억'; }
+      else if (price <= 25e8) { cap = 4e8; capText = '15억~25억 → 4억'; }
+      else { cap = 2e8; capText = '25억 초과 → 2억'; }
+    }
+
+    const items = [
+      { key: 'ltv', name: '집값 기준 (LTV ' + Math.round(ltvPct * 100) + '%)', v: ltv, note: Kong.won(price) + ' × ' + Math.round(ltvPct * 100) + '%' },
+      { key: 'dsr', name: '연봉 기준 (DSR 40%)', v: dsr, note: '심사 금리 ' + ((rate + stress) * 100).toFixed(2) + '% = ' + (rate * 100).toFixed(2) + '% + 스트레스 ' + (stress * 100).toFixed(2) + '%p' },
+      { key: 'cap', name: '집값별 상한', v: cap, note: capText },
+    ];
+    const min = items.reduce(function (a, b) { return b.v < a.v ? b : a; });
+    const limit = income > 0 && price > 0 ? min.v : 0;
+
+    document.getElementById('limit').textContent = Kong.won(limit);
+    const why = { ltv: '집값(LTV)에서 막혔어요', dsr: '연봉(DSR)에서 막혔어요', cap: '집값별 상한에서 막혔어요' }[min.key];
+    document.getElementById('why').textContent = limit ? why : '연봉과 집값을 넣어 주세요';
+    const monthly = Kong.pmt(limit, rate, n);
+    document.getElementById('pay').textContent = limit ? '실제 금리 ' + (rate * 100).toFixed(2) + '%로 갚으면 한 달 약 ' + Kong.won(monthly) : '';
+
+    const finite = items.filter(function (i) { return isFinite(i.v); });
+    const maxV = Math.max.apply(null, finite.map(function (i) { return i.v; }).concat([1]));
+    document.getElementById('bars').innerHTML = items.map(function (i) {
+      const w = isFinite(i.v) ? Math.max(2, (i.v / maxV) * 100) : 100;
+      return '<li class="' + (i === min && limit ? 'min' : '') + '"><div class="row"><span class="name">' + i.name + '</span><span class="val">' +
+        (isFinite(i.v) ? Kong.won(i.v) : '없음') + '</span></div><div class="track"><div class="fill" style="width:' + w + '%"></div></div><div class="note">' + i.note + '</div></li>';
+    }).join('');
+
+    const rows = [
+      ['DSR 40% 여유 (1년)', Kong.won(room)],
+      ['스트레스 금리', (stress * 100).toFixed(2) + '%p'],
+      ['심사에 쓴 금리', ((rate + stress) * 100).toFixed(2) + '%'],
+      ['스트레스 없을 때 연봉 기준', Kong.won(Kong.pv(room / 12, rate, n))],
+      ['필요한 집값 (현재 한도 기준)', ltvPct ? Kong.won(limit / ltvPct) : '-'],
+    ];
+    document.getElementById('detail').innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('');
+  }
+  f.addEventListener('input', calc);
+  f.addEventListener('change', calc);
+  calc();
+})();
+</script>
+</body>
+</html>

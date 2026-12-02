@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>주담대 필요 연봉 계산기 | 콩빌런</title>
+<meta name="description" content="받고 싶은 대출 금액을 넣으면 DSR 40%·스트레스 금리 기준으로 필요한 최소 연봉과 집값을 계산해요.">
+<meta property="og:title" content="주담대 필요 연봉 계산기 | 콩빌런">
+<meta property="og:description" content="대출 6억 받으려면 연봉 얼마? 바로 계산">
+<link rel="icon" href="../../assets/favicon.png">
+<link rel="stylesheet" href="../../assets/kong.css">
+</head>
+<body>
+<header class="kv-top"><div class="in">
+  <img src="../../assets/kong-icon.png" alt="">
+  <a href="../../">콩빌런 계산기 <small>| 경제데이터연구소</small></a>
+</div></header>
+
+<main>
+  <p class="kv-kicker">DSR · 스트레스 금리</p>
+  <h1>주담대 필요 연봉 계산기</h1>
+  <p class="kv-lead">받고 싶은 대출 금액을 넣으면, 그 돈을 빌리려면 연봉이 최소 얼마여야 하는지 계산해요.</p>
+
+  <form id="f" class="kv-card" onsubmit="return false">
+    <h2>내 조건</h2>
+    <div class="kv-field">
+      <label for="loan">받고 싶은 대출 금액</label>
+      <div class="kv-input"><input id="loan" name="loan" inputmode="numeric" value="60000"><span class="unit">만 원</span></div>
+      <div class="kv-echo" id="loan-echo"></div>
+    </div>
+    <div class="kv-field">
+      <label for="rate">대출 금리</label>
+      <div class="kv-input"><input id="rate" name="rate" inputmode="decimal" value="5"><span class="unit">%</span></div>
+      <span class="kv-hint">2026년 10월 은행 신규 주담대 평균: 변동 4.90%, 고정 5.13%</span>
+    </div>
+    <div class="kv-field">
+      <span class="kv-label">지역</span>
+      <div class="kv-seg">
+        <input type="radio" name="region" id="r1" value="reg" checked><label for="r1">규제지역</label>
+        <input type="radio" name="region" id="r2" value="metro"><label for="r2">수도권 비규제</label>
+        <input type="radio" name="region" id="r3" value="local"><label for="r3">지방</label>
+      </div>
+    </div>
+    <div class="kv-field">
+      <span class="kv-label">금리 유형 (30년 만기 기준)</span>
+      <div class="kv-seg">
+        <input type="radio" name="type" id="t1" value="1" checked><label for="t1">변동형</label>
+        <input type="radio" name="type" id="t2" value="0.8"><label for="t2">고정 5~9년</label>
+        <input type="radio" name="type" id="t3" value="0.6"><label for="t3">고정 9~15년</label>
+        <input type="radio" name="type" id="t4" value="0.4"><label for="t4">고정 15~21년</label>
+        <input type="radio" name="type" id="t5" value="0"><label for="t5">고정 21년+</label>
+      </div>
+    </div>
+    <div class="kv-field">
+      <label for="years">대출 기간</label>
+      <select id="years" name="years">
+        <option value="30" selected>30년</option><option value="20">20년</option><option value="40">40년 (지방·정책상품)</option>
+      </select>
+    </div>
+    <div class="kv-field">
+      <label for="debt">다른 대출 1년 원리금 (없으면 0)</label>
+      <div class="kv-input"><input id="debt" name="debt" inputmode="numeric" value="0"><span class="unit">만 원</span></div>
+    </div>
+    <label class="kv-check"><input type="checkbox" name="first" id="first"> 생애최초 구입 (LTV 70%)</label>
+  </form>
+
+  <section class="kv-card kv-result" aria-live="polite">
+    <p class="label">필요한 최소 연봉 (세전, 부부 합산 가능)</p>
+    <p class="big" id="need">-</p>
+    <p class="why" id="why"></p>
+    <p class="sub" id="pay"></p>
+  </section>
+
+  <section class="kv-card">
+    <h2>스트레스 금리에 따라 달라지는 필요 연봉</h2>
+    <ul class="kv-bars" id="bars"></ul>
+  </section>
+
+  <section class="kv-card">
+    <h2>함께 확인할 것</h2>
+    <table class="kv-table"><tbody id="detail"></tbody></table>
+  </section>
+
+  <a class="kv-btn" href="../mortgage-limit/">내 연봉으로 한도 계산하기 →</a>
+
+  <div class="kv-note" style="margin-top:16px">
+    참고용 계산이에요. 실제 심사는 은행·상품·기존 대출에 따라 달라요.
+    <ul>
+      <li>DSR 40%(은행), 원리금균등 상환으로 계산</li>
+      <li>스트레스 금리: 수도권·규제지역 3%p, 지방 0.75%p × 금리 유형별 적용 비율</li>
+      <li>집값별 상한: 수도권·규제지역 15억 이하 6억 · 15억~25억 4억 · 25억 초과 2억</li>
+    </ul>
+  </div>
+</main>
+
+<footer>© 콩빌런 | 경제데이터연구소 · 기준일 2026년 12월 · <a href="https://blog.naver.com/firedreamer" target="_blank" rel="noopener">네이버 블로그</a></footer>
+
+<script src="../../assets/kong.js"></script>
+<script>
+(function () {
+  const f = document.getElementById('f');
+  Kong.presetFromUrl(f);
+  Kong.manInput(f.loan, document.getElementById('loan-echo'));
+  Kong.manInput(f.debt, null);
+
+  function needIncome(loan, r, n, debt) { return (Kong.pmt(loan, r, n) * 12 + debt) / 0.4; }
+
+  function calc() {
+    const loan = Kong.num(f.loan) * 1e4;
+    const debt = Kong.num(f.debt) * 1e4;
+    const rate = Kong.num(f.rate) / 100;
+    const n = Number(f.years.value) * 12;
+    const region = f.region.value;
+    const ratio = Number(f.type.value);
+    const first = f.first.checked;
+    const base = region === 'local' ? 0.0075 : 0.03;
+    const stress = base * ratio;
+
+    const need = loan > 0 ? needIncome(loan, rate + stress, n, debt) : 0;
+    document.getElementById('need').textContent = Kong.won(need);
+    document.getElementById('why').textContent = loan > 0 ? '심사 금리 ' + ((rate + stress) * 100).toFixed(2) + '% (금리 ' + (rate * 100).toFixed(2) + '% + 스트레스 ' + (stress * 100).toFixed(2) + '%p)' : '대출 금액을 넣어 주세요';
+    document.getElementById('pay').textContent = loan > 0 ? '실제로 갚는 돈은 한 달 약 ' + Kong.won(Kong.pmt(loan, rate, n)) : '';
+
+    const cases = [
+      ['스트레스 없음', 0],
+      ['지방 +0.75%p', 0.0075 * ratio],
+      ['예전 수도권 +1.5%p', 0.015 * ratio],
+      ['수도권 +3%p', 0.03 * ratio],
+    ];
+    const vals = cases.map(function (c) { return needIncome(loan, rate + c[1], n, debt); });
+    const maxV = Math.max.apply(null, vals.concat([1]));
+    document.getElementById('bars').innerHTML = cases.map(function (c, i) {
+      const mine = ratio === 0 ? 0 : (region === 'local' ? 1 : 3);
+      const isMine = i === mine;
+      return '<li class="' + (isMine && loan > 0 ? 'min' : '') + '"><div class="row"><span class="name">' + c[0] + (ratio < 1 && i > 0 ? ' × ' + Math.round(ratio * 100) + '%' : '') +
+        '</span><span class="val">' + Kong.won(vals[i]) + '</span></div><div class="track"><div class="fill" style="width:' + Math.max(2, (vals[i] / maxV) * 100) + '%"></div></div></li>';
+    }).join('');
+
+    const ltvPct = region === 'reg' && !first ? 0.4 : 0.7;
+    const house = loan / ltvPct;
+    let capNote = '해당 없음 (지방)';
+    if (region !== 'local') {
+      if (loan > 6e8) capNote = '6억 넘으면 수도권·규제지역에선 불가';
+      else if (loan > 4e8) capNote = '집값 15억 이하여야 가능';
+      else if (loan > 2e8) capNote = '집값 25억 이하여야 가능';
+      else capNote = '모든 집값에서 가능';
+    }
+    const rows = [
+      ['LTV ' + Math.round(ltvPct * 100) + '%로 필요한 집값', Kong.won(house) + ' 이상'],
+      ['집값별 상한', capNote],
+      ['1년 원리금 (심사 금리 기준)', Kong.won(Kong.pmt(loan, rate + stress, n) * 12)],
+    ];
+    document.getElementById('detail').innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('');
+  }
+  f.addEventListener('input', calc);
+  f.addEventListener('change', calc);
+  calc();
+})();
+</script>
+</body>
+</html>

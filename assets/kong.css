@@ -1,0 +1,120 @@
+/* 콩빌런 계산기 공통 스타일. 모바일 우선(360px~), 라이트/다크 자동. */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+
+:root {
+  --bg: #f6f5f1;
+  --card: #ffffff;
+  --ink: #1d2030;
+  --ink-2: #555a6b;
+  --ink-3: #8a8f9e;
+  --line: #e4e2da;
+  --brand: #232733;      /* 표지 남색 */
+  --accent: #e8692c;     /* 차트 상단 주황 */
+  --hi: #2f6fd6;         /* 강조 막대 파랑 */
+  --hi-soft: #e8f0fc;
+  --bar: #c5c3b6;
+  --warn: #b4461b;
+  --radius: 14px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14161d; --card: #1d2029; --ink: #eceef3; --ink-2: #b3b7c3; --ink-3: #7f8494;
+    --line: #2c303b; --brand: #0e1016; --hi: #5b93ec; --hi-soft: #1f2b42; --bar: #4a4d57; --warn: #f08a5d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14161d; --card: #1d2029; --ink: #eceef3; --ink-2: #b3b7c3; --ink-3: #7f8494;
+  --line: #2c303b; --brand: #0e1016; --hi: #5b93ec; --hi-soft: #1f2b42; --bar: #4a4d57; --warn: #f08a5d;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  font-size: 16px; line-height: 1.6; word-break: keep-all;
+}
+a { color: var(--hi); }
+
+/* 머리띠 */
+.kv-top { background: var(--brand); color: #fff; }
+.kv-top .in { max-width: 640px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; gap: 10px; }
+.kv-top img { width: 32px; height: 32px; border-radius: 50%; background: #fff; }
+.kv-top a { color: #fff; text-decoration: none; font-weight: 700; font-size: 15px; }
+.kv-top small { color: #c9ccd6; font-weight: 500; }
+
+main { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
+.kv-kicker { color: var(--accent); font-weight: 700; font-size: 14px; margin: 0 0 4px; }
+h1 { font-size: 24px; line-height: 1.35; margin: 0 0 8px; letter-spacing: -0.02em; }
+.kv-lead { color: var(--ink-2); margin: 0 0 20px; font-size: 15px; }
+
+.kv-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 16px; margin-bottom: 14px; }
+.kv-card h2 { font-size: 17px; margin: 0 0 12px; }
+
+/* 입력 */
+.kv-field { margin-bottom: 14px; }
+.kv-field:last-child { margin-bottom: 0; }
+.kv-field label, .kv-label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+.kv-hint { display: block; color: var(--ink-3); font-size: 13px; font-weight: 400; margin-top: 4px; }
+.kv-input { position: relative; }
+.kv-input input, .kv-field select {
+  width: 100%; height: 52px; padding: 0 64px 0 14px; font: inherit; font-size: 18px; font-weight: 600;
+  color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; appearance: none;
+}
+.kv-field select { padding-right: 14px; font-size: 16px; }
+.kv-input input:focus, .kv-field select:focus { outline: none; border-color: var(--hi); }
+.kv-input .unit { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-2); font-size: 15px; pointer-events: none; }
+.kv-echo { color: var(--hi); font-size: 13px; font-weight: 600; margin-top: 4px; min-height: 1em; }
+
+/* 버튼형 선택 */
+.kv-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 6px; }
+.kv-seg input { position: absolute; opacity: 0; pointer-events: none; }
+.kv-seg label {
+  display: flex; align-items: center; justify-content: center; text-align: center; min-height: 48px; padding: 6px 8px; margin: 0;
+  border: 1.5px solid var(--line); border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--ink-2); cursor: pointer; background: var(--bg);
+}
+.kv-seg input:checked + label { border-color: var(--hi); color: var(--hi); background: var(--hi-soft); }
+.kv-seg input:focus-visible + label { outline: 2px solid var(--hi); outline-offset: 2px; }
+.kv-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
+.kv-check input { width: 22px; height: 22px; accent-color: var(--hi); }
+
+/* 결과 */
+.kv-result { background: var(--brand); color: #fff; border: 0; }
+.kv-result .label { color: #c9ccd6; font-size: 14px; margin: 0; }
+.kv-result .big { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; margin: 2px 0 6px; color: #ffd84a; }
+.kv-result .why { font-size: 15px; margin: 0; color: #fff; }
+.kv-result .sub { font-size: 13px; color: #c9ccd6; margin: 8px 0 0; }
+
+.kv-bars { list-style: none; padding: 0; margin: 0; }
+.kv-bars li { margin-bottom: 14px; }
+.kv-bars li:last-child { margin-bottom: 0; }
+.kv-bars .row { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.kv-bars .name { font-weight: 600; }
+.kv-bars .val { font-weight: 700; white-space: nowrap; }
+.kv-bars .track { height: 12px; background: var(--bg); border-radius: 6px; margin-top: 6px; overflow: hidden; }
+.kv-bars .fill { height: 100%; background: var(--bar); border-radius: 6px; transition: width .25s; }
+.kv-bars li.min .fill { background: var(--hi); }
+.kv-bars li.min .name::after { content: " ← 내 한도"; color: var(--hi); }
+.kv-bars .note { color: var(--ink-3); font-size: 12px; margin-top: 3px; }
+
+.kv-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.kv-table td { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.kv-table td:last-child { text-align: right; font-weight: 700; }
+.kv-table tr:last-child td { border-bottom: 0; }
+
+.kv-note { color: var(--ink-3); font-size: 13px; }
+.kv-note ul { padding-left: 18px; margin: 6px 0 0; }
+.kv-btn {
+  display: block; width: 100%; text-align: center; padding: 15px; border-radius: 12px; background: var(--accent); color: #fff;
+  font-weight: 700; text-decoration: none; font-size: 16px;
+}
+.kv-list { list-style: none; padding: 0; margin: 0; }
+.kv-list a { display: block; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 10px; text-decoration: none; color: var(--ink); }
+.kv-list b { display: block; font-size: 17px; }
+.kv-list span { color: var(--ink-2); font-size: 14px; }
+
+footer { max-width: 640px; margin: 0 auto; padding: 0 16px 32px; color: var(--ink-3); font-size: 12px; }
+footer a { color: var(--ink-2); }

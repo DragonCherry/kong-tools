@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>계산기 이름 | 콩빌런</title>
+<meta name="description" content="검색 결과에 나올 한 줄 설명">
+<meta property="og:title" content="계산기 이름 | 콩빌런">
+<meta property="og:description" content="공유할 때 보일 한 줄">
+<link rel="icon" href="../../assets/favicon.png">
+<link rel="stylesheet" href="../../assets/kong.css">
+</head>
+<body>
+<header class="kv-top"><div class="in">
+  <img src="../../assets/kong-icon.png" alt="">
+  <a href="../../">콩빌런 계산기 <small>| 경제데이터연구소</small></a>
+</div></header>
+
+<main>
+  <p class="kv-kicker">작은 제목 (주제 키워드)</p>
+  <h1>계산기 이름</h1>
+  <p class="kv-lead">무엇을 넣으면 무엇을 알려 주는지 한 문장.</p>
+
+  <form id="f" class="kv-card" onsubmit="return false">
+    <h2>내 조건</h2>
+    <div class="kv-field">
+      <label for="a">금액 입력 예시</label>
+      <div class="kv-input"><input id="a" name="a" inputmode="numeric" value="10000"><span class="unit">만 원</span></div>
+      <div class="kv-echo" id="a-echo"></div>
+    </div>
+    <div class="kv-field">
+      <span class="kv-label">버튼 선택 예시</span>
+      <div class="kv-seg">
+        <input type="radio" name="opt" id="o1" value="1" checked><label for="o1">선택 1</label>
+        <input type="radio" name="opt" id="o2" value="2"><label for="o2">선택 2</label>
+      </div>
+    </div>
+  </form>
+
+  <section class="kv-card kv-result" aria-live="polite">
+    <p class="label">결과 이름</p>
+    <p class="big" id="out">-</p>
+    <p class="why" id="why"></p>
+  </section>
+
+  <a class="kv-btn" href="https://blog.naver.com/firedreamer" target="_blank" rel="noopener">계산 원리 블로그에서 보기</a>
+  <div class="kv-note" style="margin-top:16px">참고용 계산이에요. 기준·출처를 여기에 적어요.</div>
+</main>
+
+<footer>© 콩빌런 | 경제데이터연구소 · 기준일 YYYY년 M월 · <a href="https://blog.naver.com/firedreamer" target="_blank" rel="noopener">네이버 블로그</a></footer>
+
+<script src="../../assets/kong.js"></script>
+<script>
+(function () {
+  const f = document.getElementById('f');
+  Kong.presetFromUrl(f);
+  Kong.manInput(f.a, document.getElementById('a-echo'));
+  function calc() {
+    const a = Kong.num(f.a) * 1e4;
+    const opt = Number(f.opt.value);
+    document.getElementById('out').textContent = Kong.won(a * opt);
+    document.getElementById('why').textContent = '계산 근거 한 줄';
+  }
+  f.addEventListener('input', calc);
+  f.addEventListener('change', calc);
+  calc();
+})();
+</script>
+</body>
+</html>
